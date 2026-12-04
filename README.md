@@ -30,6 +30,27 @@ python sample.py "Once upon a time"
 
 Works on an NVIDIA GPU (CUDA), an Apple Silicon Mac (MPS) or, slowly, the CPU.
 
+## What to expect
+
+The run from the video, with the default settings on an Apple M5 MacBook (MPS):
+
+| Step | Validation loss | Time |
+|---|---|---|
+| 0 | 9.15 | 0 |
+| 100 | 3.93 | 5 min |
+| 400 | 2.39 | 20 min |
+| 800 | 1.90 | 40 min |
+| 1,800 | 1.58 | 91 min |
+
+About 10,800 tokens per second, 59M training tokens in total. A sample after training
+(`python sample.py "Once upon a time"`):
+
+> Once upon a time, a little girl named Mia found a big box of powder. She put the powder on her
+> hands and went to play with her friends. They all had fun together. While they were playing, the
+> powder started to grow. It grew bigger and bigger! Mia and her friends were very surprised.
+
+Your numbers will differ a little: the batches are random, and so is sampling.
+
 ## Knobs
 
 Everything is a `key=value` argument to `train.py`:
