@@ -32,7 +32,7 @@ Works on an NVIDIA GPU (CUDA), an Apple Silicon Mac (MPS) or, slowly, the CPU.
 
 ## What to expect
 
-The run from the video, with the default settings on an Apple M5 MacBook (MPS):
+The run from the video, with the default settings on an Apple M5 Mac (MPS):
 
 | Step | Validation loss | Time |
 |---|---|---|
@@ -40,7 +40,7 @@ The run from the video, with the default settings on an Apple M5 MacBook (MPS):
 | 100 | 3.93 | 5 min |
 | 400 | 2.39 | 20 min |
 | 800 | 1.90 | 40 min |
-| 1,800 | 1.58 | 91 min |
+| 1,800 | 1.59 | 91 min |
 
 About 10,800 tokens per second, 59M training tokens in total. A sample after training
 (`python sample.py "Once upon a time"`):
