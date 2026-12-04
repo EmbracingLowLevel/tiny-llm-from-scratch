@@ -74,7 +74,7 @@ Everything is a `key=value` argument to `train.py`:
 ```bash
 python train.py layers=4 d=256 steps=1000      # a ~5M model, good for a first try
 python train.py batch=8 accum=8                # out of memory? same effective batch, half the activations
-python train.py minutes=1 steps=100000         # measure your tokens per second, then stop
+python train.py minutes=1                      # train one minute, print tokens per second, stop
 ```
 
 ## Checks while you build

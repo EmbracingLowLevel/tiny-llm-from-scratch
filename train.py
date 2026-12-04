@@ -43,17 +43,20 @@ scaler = torch.amp.GradScaler(enabled=dev == "cuda" and half == torch.float16)
 print(f"{sum(p.numel() for p in model.parameters())/1e6:.1f}M params on {dev}, "
       f"{batch * accum * cfg.ctx:,} tokens per step")
 
-t0, log = time.time(), open("log.csv", "w")
+t0, busy, log = time.time(), 0.0, open("log.csv", "w")   # busy: seconds spent training, for tokens/s
 for step in range(steps + 1):
-    if step % 100 == 0:
-        vl = val_loss()
-        print(f"step {step:5d}  val loss {vl:.3f}  {time.time() - t0:6.0f}s", flush=True)
-        log.write(f"{step},{vl:.4f},{time.time() - t0:.1f}\n"); log.flush()
+    done = step == steps or time.time() - t0 > minutes * 60
+    if step % 100 == 0 or done:
+        vl, sec = val_loss(), time.time() - t0
+        print(f"step {step:5d}  val loss {vl:.3f}  {sec:6.0f}s  {step * batch * accum * cfg.ctx / max(busy, 1e-9):7,.0f} tokens/s",
+              flush=True)
+        log.write(f"{step},{vl:.4f},{sec:.1f}\n"); log.flush()
         torch.save({"model": model.state_dict(), "cfg": cfg}, "ckpt.pt")
         if step in (100, 300, 600, 1000):  # snapshots, to compare samples later
             torch.save({"model": model.state_dict(), "cfg": cfg}, f"ckpt_{step}.pt")
-        if time.time() - t0 > minutes * 60:
-            break
+    if done:
+        break
+    tic = time.time()
     for g in opt.param_groups:
         g["lr"] = lr_at(step)
     for _ in range(accum):             # gradient accumulation: one big batch, small memory
@@ -65,3 +68,4 @@ for step in range(steps + 1):
     scaler.step(opt)
     scaler.update()
     opt.zero_grad(set_to_none=True)
+    busy += time.time() - tic
