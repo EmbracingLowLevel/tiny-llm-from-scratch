@@ -35,10 +35,11 @@ def val_loss():
 
 model = GPT(cfg).to(dev)
 opt = torch.optim.AdamW(model.parameters(), lr=peak_lr, betas=(0.9, 0.95), weight_decay=0.1)
-# bfloat16 where the hardware supports it; older NVIDIA cards (T4, GTX 10xx/16xx) need float16 + a loss scaler
+# Mixed precision on GPUs only: bfloat16 where supported; older NVIDIA cards (T4, GTX 10xx/16xx) need
+# float16 + a loss scaler. On the CPU, 16-bit math is emulated and far slower, so stay in 32-bit there.
 half = torch.bfloat16 if dev != "cuda" or torch.cuda.is_bf16_supported() else torch.float16
-amp = dict(device_type=dev, dtype=half)
-scaler = torch.amp.GradScaler(enabled=half == torch.float16)
+amp = dict(device_type=dev, dtype=half, enabled=dev != "cpu")
+scaler = torch.amp.GradScaler(enabled=dev == "cuda" and half == torch.float16)
 print(f"{sum(p.numel() for p in model.parameters())/1e6:.1f}M params on {dev}, "
       f"{batch * accum * cfg.ctx:,} tokens per step")
 

@@ -28,7 +28,23 @@ python train.py        # prints validation loss every 100 steps, saves ckpt.pt
 python sample.py "Once upon a time"
 ```
 
-Works on an NVIDIA GPU (CUDA), an Apple Silicon Mac (MPS) or, slowly, the CPU.
+Works on an NVIDIA GPU (CUDA), an Apple Silicon Mac (MPS) or the CPU.
+
+## Which size fits your computer
+
+One training step with `batch=4`, measured on an Apple M5 Mac. Your speed will differ; memory scales
+the same way everywhere (16 bytes per parameter, plus activations that grow with `batch`).
+
+| Model | Settings | GPU memory | GPU tokens/s | CPU-only RAM | CPU tokens/s |
+|---|---|---|---|---|---|
+| 5.4M | `layers=4 d=256 heads=4` | ~1.2 GB | 56,000 | 0.7 GB | 19,000 |
+| 14M | `layers=6 d=384 heads=6` | ~1.1 GB | 28,000 | 1.1 GB | 9,500 |
+| 48.5M | default | 2.3 GB | 9,700 | 2.1 GB | 2,900 |
+| 101M | `layers=16 d=704 heads=11` | 5.1 GB | 5,600 | | |
+
+With 8 GB of memory, the 48.5M model at `batch=4` leaves room for the operating system; with 16 GB,
+100M fits. On the CPU, `train.py` stays in 32-bit: 16-bit math is emulated there and was about
+90× slower in our test.
 
 ## What to expect
 
