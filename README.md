@@ -1,0 +1,59 @@
+# Train a tiny language model from scratch
+
+The code from the Embracing Low Level video on training a small model on your own computer.
+Five short files take you from a text file to a 48.5M-parameter GPT that writes children's stories:
+
+| Step | File | What it does |
+|---|---|---|
+| 1 | `tokenizer.py` | Trains a byte-level BPE tokenizer with 8,192 tokens |
+| 2 | `prepare.py` | Encodes the stories once into `train.bin` / `val.bin` (2 bytes per token) |
+| 3 | `model.py` | A small GPT: 14 blocks, width 512, context 512. Run it to print the parameter count |
+| 4 | `train.py` | The training loop: memory-mapped data, AdamW, warmup + cosine learning rate, mixed precision, gradient accumulation, checkpoints |
+| 5 | `sample.py` | Writes a story from a prompt (temperature 0.8, top-40) |
+
+`gen_samples.py` runs the same prompt through every saved snapshot, to see the model improve.
+
+Video: https://www.youtube.com/@EmbracingLowLevel
+
+## Run it
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+./get_data.sh          # TinyStories: 22 MB validation + the first 300 MB of training text
+python tokenizer.py    # -> data/tok.json
+python prepare.py      # -> data/train.bin (~72M tokens), data/val.bin
+python model.py        # 48,526,336 parameters
+python train.py        # prints validation loss every 100 steps, saves ckpt.pt
+python sample.py "Once upon a time"
+```
+
+Works on an NVIDIA GPU (CUDA), an Apple Silicon Mac (MPS) or, slowly, the CPU.
+
+## Knobs
+
+Everything is a `key=value` argument to `train.py`:
+
+```bash
+python train.py layers=4 d=256 steps=1000      # a ~5M model, good for a first try
+python train.py batch=8 accum=8                # out of memory? same effective batch, half the activations
+python train.py minutes=1 steps=100000         # measure your tokens per second, then stop
+```
+
+## Checks while you build
+
+- **Step 0 loss should be about ln(8192) = 9.01.** A random model spreads its guesses evenly over the
+  vocabulary. If you see something far from 9, the model or the data is wired wrong.
+- **Fixed memory is 16 bytes per parameter** (weight, gradient, and Adam's two moments, 4 bytes each):
+  48.5M parameters is about 0.78 GB. Everything above that is activations, which grow with `batch`.
+- **Training time is tokens / (tokens per second).** Each step is `batch × accum × 512` tokens.
+
+## Data
+
+[TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories) (Eldan & Li 2023,
+[arXiv 2305.07759](https://arxiv.org/abs/2305.07759)), CDLA-Sharing-1.0. It is downloaded by
+`get_data.sh` and not included in this repository.
+
+## License
+
+MIT
