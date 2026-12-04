@@ -13,7 +13,10 @@ Five short files take you from a text file to a 48.5M-parameter GPT that writes 
 
 `gen_samples.py` runs the same prompt through every saved snapshot, to see the model improve.
 
-Video: https://www.youtube.com/@EmbracingLowLevel
+Video: https://www.youtube.com/@EmbracingLowLevel · Website: https://embracinglowlevel.com
+
+Feel free to read it, run it, and change it for your own task: put your text in `data/train.txt`, a small
+slice of it in `data/valid.txt`, and run the steps below from `tokenizer.py` on. MIT licensed.
 
 ## Run it
 
